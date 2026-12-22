@@ -1,0 +1,1449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Swiggy · Dynamic Route Clubbing</title>
+  <style>
+    :root {
+      --orange: #fc8019;
+      --orange-dark: #bc4900;
+      --green: #1ba672;
+      --green-dark: #14885c;
+      --amber: #b04400;
+      --amber-2: #ad4200;
+      --amber-3: #c65300;
+      --ink: #1c1c1c;
+      --muted: #7a7a7a;
+      --line: #ececec;
+      --bg: #fff6ed;
+      --card: #ffffff;
+      --pink: #fff1f1;
+      --mint: #e8f8f1;
+      --shadow: 0 10px 30px rgba(104, 40, 8, 0.16);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body {
+      font-family: "Segoe UI", Inter, system-ui, sans-serif;
+      background:
+        radial-gradient(900px 400px at 10% -10%, #ffdbb9 0%, transparent 50%),
+        linear-gradient(180deg, #fff4e8 0%, #fff9f3 40%, #ffefe0 100%);
+      color: var(--ink);
+      min-height: 100%;
+    }
+
+    .stage {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 22px 20px 40px;
+    }
+    .hero {
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+      align-items: flex-end;
+      margin-bottom: 18px;
+      color: #3c2416;
+    }
+    .hero h1 {
+      font-size: 22px;
+      letter-spacing: -0.03em;
+    }
+    .hero p {
+      margin-top: 6px;
+      color: #765b49;
+      font-size: 13.5px;
+      max-width: 720px;
+      line-height: 1.5;
+    }
+    .legend {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .chip {
+      background: #fffaf5;
+      border: 1px solid #f2cfb0;
+      color: #7d5437;
+      font-size: 11px;
+      padding: 7px 10px;
+      border-radius: 999px;
+    }
+    .chip b { color: #a33f00; }
+
+    .phones {
+      display: grid;
+      grid-template-columns: 1fr 1fr 280px;
+      gap: 22px;
+      align-items: start;
+    }
+    @media (max-width: 1100px) {
+      .phones { grid-template-columns: 1fr 1fr; }
+      .ops { grid-column: 1 / -1; }
+    }
+    @media (max-width: 760px) {
+      .phones { grid-template-columns: 1fr; }
+    }
+
+    .device {
+      background: #fffdf9;
+      border-radius: 36px;
+      padding: 10px;
+      box-shadow: var(--shadow);
+      border: 1px solid #f0cfb4;
+    }
+    .device-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #654b3a;
+      font-size: 12px;
+      padding: 4px 10px 10px;
+    }
+    .who { display: flex; align-items: center; gap: 8px; }
+    .avatar {
+      width: 22px; height: 22px; border-radius: 50%;
+      display: grid; place-items: center; font-size: 11px; font-weight: 700;
+    }
+    .a .avatar { background: #ffd7b0; color: #6a3a00; }
+    .b .avatar { background: #bfe9d8; color: #0d5a3c; }
+    .phone {
+      background: #fff8f3;
+      border-radius: 28px;
+      overflow: hidden;
+      height: 760px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+    .status-bar {
+      height: 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 16px;
+      font-size: 11px;
+      font-weight: 650;
+      color: #111;
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      z-index: 5;
+    }
+    .status-bar.dark { color: #fff; }
+    .screen { flex: 1; overflow: auto; padding-top: 28px; padding-bottom: 78px; }
+    .screen.home { background: linear-gradient(#bd4900 0 268px, #fff7f0 268px); }
+
+    .loc {
+      padding: 8px 14px 4px;
+      color: #fff;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+    .loc h3 { font-size: 16px; }
+    .loc small { color: #ffebd9; }
+    .menu-dot {
+      width: 32px; height: 32px; border-radius: 50%;
+      background: rgba(255,255,255,0.12); color: #fff;
+      display: grid; place-items: center;
+    }
+    .tabs-top {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      padding: 10px 12px 0;
+    }
+    .tab-card {
+      background: #fff;
+      border-radius: 16px 16px 0 0;
+      padding: 10px 6px 8px;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: #783500;
+    }
+    .tab-card.active {
+      background: linear-gradient(#fff, #fff);
+      box-shadow: 0 -6px 0 #fc8019 inset;
+      color: var(--orange-dark);
+    }
+    .tab-card .ico { font-size: 20px; display: block; margin-bottom: 4px; }
+    .search-row {
+      display: flex; gap: 8px; padding: 10px 12px 8px;
+    }
+    .search {
+      flex: 1; background: #fff; border-radius: 12px;
+      display: flex; align-items: center; gap: 8px;
+      padding: 10px 12px; font-size: 12px; color: #888;
+    }
+    .veg {
+      width: 46px; background: #fff; border-radius: 12px;
+      display: grid; place-items: center; font-size: 10px; font-weight: 800; color: #1ba672;
+    }
+    .cats {
+      display: flex; gap: 14px; padding: 6px 12px 10px; color: #ffe3cc; font-size: 12px;
+      overflow: auto;
+    }
+    .screen.home .cats { color: #ffe3cc; }
+    .cats .on { color: #fff; font-weight: 800; border-bottom: 3px solid var(--orange); padding-bottom: 6px; }
+    .listhead .cats { color: #888; }
+    .listhead .cats .on { color: var(--orange-dark); }
+
+    .promo {
+      margin: 4px 12px 12px;
+      background: linear-gradient(180deg, #c65300, #783009);
+      border-radius: 18px;
+      padding: 14px 12px 12px;
+      color: #fff;
+    }
+    .promo h2 { letter-spacing: 4px; font-size: 22px; }
+    .promo-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 10px; }
+    .p-card {
+      background: linear-gradient(160deg, #d45d09, #bd4900);
+      border-radius: 12px; padding: 10px 8px; font-size: 11px; min-height: 78px;
+    }
+    .p-card b { display: block; font-size: 16px; margin-top: 6px; }
+
+    .section { padding: 4px 12px 10px; }
+    .section h4 { font-size: 16px; margin: 8px 0; }
+    .h-scroll { display: flex; gap: 10px; overflow: auto; padding-bottom: 6px; }
+    .fav {
+      min-width: 132px; background: #fff; border-radius: 14px; overflow: hidden;
+      box-shadow: 0 1px 4px rgba(0,0,0,.06);
+    }
+    .fav .img { height: 88px; display: grid; place-items: center; font-size: 36px; color: #fff; }
+    .fav .meta { padding: 8px; font-size: 12px; }
+    .off { position: absolute; left: 8px; bottom: 8px; color: #fff; font-weight: 800; font-size: 12px; text-shadow: 0 1px 2px #000; }
+    .imgwrap { position: relative; }
+
+    .rest {
+      background: #fff; border-radius: 16px; margin: 10px 12px; padding: 10px;
+      display: grid; grid-template-columns: 108px 1fr; gap: 10px;
+      box-shadow: 0 1px 6px rgba(0,0,0,.05);
+      cursor: pointer; position: relative;
+    }
+    .rest .thumb {
+      height: 92px; border-radius: 12px; display: grid; place-items: center;
+      font-size: 38px; color: #fff; position: relative; overflow: hidden;
+    }
+    .rest h5 { font-size: 16px; }
+    .rest .sub { color: #6d6d6d; font-size: 12px; margin-top: 2px; line-height: 1.4; }
+    .star { color: #1ba672; font-weight: 700; font-size: 12px; }
+    .ping {
+      position: absolute; right: 10px; top: 10px;
+      background: #fff0e0; color: #854000; font-size: 10px; padding: 6px 8px;
+      border-radius: 10px; max-width: 150px; line-height: 1.3;
+      box-shadow: 0 8px 20px rgba(0,0,0,.2);
+      animation: pop .35s ease;
+      z-index: 2;
+    }
+    .ping::after {
+      content: ""; position: absolute; left: 16px; bottom: -6px;
+      border: 6px solid transparent; border-top-color: #fff0e0; border-bottom: 0;
+    }
+    .live {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: #fff4e8; color: #c45a00; border: 1px solid #ffd7b0;
+      font-size: 10px; font-weight: 800; padding: 3px 7px; border-radius: 999px;
+      margin-top: 6px;
+    }
+    .dot {
+      width: 7px; height: 7px; border-radius: 50%; background: #fc8019;
+      box-shadow: 0 0 0 0 rgba(252,128,25,.7);
+      animation: pulse 1.4s infinite;
+    }
+    @keyframes pulse {
+      70% { box-shadow: 0 0 0 8px rgba(252,128,25,0); }
+      100% { box-shadow: 0 0 0 0 rgba(252,128,25,0); }
+    }
+    @keyframes pop { from { transform: translateY(6px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+    .backbar {
+      display: flex; align-items: center; gap: 8px;
+      padding: 8px 12px; background: #fff;
+      font-weight: 700;
+    }
+    .backbar button, .iconbtn {
+      border: 0; background: transparent; font-size: 18px; cursor: pointer;
+    }
+    .save-banner {
+      margin: 8px 12px; background: #e8f8f1; color: #14885c;
+      border-radius: 10px; padding: 8px 10px; font-size: 12px; font-weight: 700;
+    }
+    .item {
+      background: #fff; margin: 8px 12px; border-radius: 14px; padding: 12px;
+    }
+    .item .row { display: flex; justify-content: space-between; gap: 10px; }
+    .qty {
+      display: inline-flex; align-items: center; border: 1px solid #d8efe6;
+      border-radius: 8px; overflow: hidden; color: var(--green); font-weight: 800;
+    }
+    .qty button { width: 28px; height: 28px; border: 0; background: #fff; color: var(--green); cursor: pointer; }
+    .price { text-align: right; font-size: 13px; }
+    .strike { color: #999; text-decoration: line-through; font-size: 11px; }
+    .muted { color: var(--muted); font-size: 12px; }
+    .actions { display: flex; gap: 8px; margin-top: 10px; }
+    .ghost {
+      flex: 1; border: 1px solid #ececec; background: #fff; border-radius: 10px;
+      padding: 8px; font-size: 12px; cursor: pointer;
+    }
+    .member {
+      margin: 8px 12px; background: #fff1f1; border: 1px solid #ffd0d0;
+      border-radius: 12px; padding: 10px; font-size: 12px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .member b { color: #d13b4a; }
+    .renew { background: #1ba672; color: #fff; border: 0; border-radius: 8px; padding: 6px 10px; font-weight: 700; }
+
+    .dish {
+      background: #fff; margin: 8px 12px; border-radius: 14px; padding: 12px;
+      display: grid; grid-template-columns: 1fr 92px; gap: 8px;
+    }
+    .add {
+      position: relative; height: 72px; border-radius: 12px;
+      display: grid; place-items: end center; padding-bottom: 8px;
+      font-size: 28px;
+    }
+    .addbtn {
+      position: absolute; right: 6px; bottom: -8px;
+      background: #fff; color: var(--green); border: 1px solid #cde9dc;
+      border-radius: 8px; font-weight: 800; padding: 4px 10px; cursor: pointer;
+    }
+    .filters { display: flex; gap: 8px; padding: 8px 12px; overflow: auto; }
+    .pill {
+      background: #fff; border: 1px solid #e6e6e6; border-radius: 999px;
+      padding: 6px 10px; font-size: 12px; white-space: nowrap;
+    }
+
+    .paybar {
+      position: absolute; left: 0; right: 0; bottom: 0;
+      background: #fff; border-top: 1px solid #eee;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 12px 14px; gap: 10px;
+    }
+    .pay {
+      background: var(--orange-dark); color: #fff; border: 0; border-radius: 12px;
+      padding: 12px 18px; font-weight: 800; cursor: pointer; min-width: 140px;
+    }
+    .nav {
+      position: absolute; left: 0; right: 0; bottom: 0;
+      background: #fff; border-top: 1px solid #eee;
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      padding: 8px 0 12px; font-size: 11px; text-align: center; color: #888;
+    }
+    .nav .on { color: var(--orange-dark); font-weight: 800; }
+
+    .ship {
+      background: #fff; margin: 8px 12px; border-radius: 14px; overflow: hidden;
+    }
+    .opt {
+      display: flex; justify-content: space-between; padding: 12px;
+      border-bottom: 1px solid #f2f2f2; cursor: pointer;
+    }
+    .opt.on { background: #fff7f0; color: var(--orange-dark); }
+    .bill { background: #fff; margin: 8px 12px; border-radius: 14px; padding: 12px; font-size: 13px; }
+    .bill .r { display: flex; justify-content: space-between; margin: 7px 0; }
+    .half { color: var(--green); font-weight: 800; }
+    .toast {
+      position: absolute; left: 12px; right: 12px; bottom: 86px;
+      background: #fff0e0; color: #854000; border-radius: 12px; padding: 10px 12px;
+      font-size: 12px; z-index: 6; animation: pop .3s ease;
+    }
+    .track {
+      margin: 12px; background: #fff; border-radius: 16px; padding: 14px;
+    }
+    .track h4 { margin-bottom: 8px; }
+    .ops {
+      background: #fffdf9;
+      border: 1px solid #f0cfb4;
+      border-radius: 18px; color: #654b3a; padding: 14px;
+    }
+    .ops h3 { color: #3c2416; font-size: 15px; margin-bottom: 8px; }
+    .ops p, .ops li { font-size: 12.5px; line-height: 1.5; color: #765b49; }
+    .ops ol { padding-left: 18px; margin: 8px 0 12px; }
+    .map {
+      height: 160px; border-radius: 12px; margin: 10px 0;
+      background:
+        radial-gradient(circle at 32% 42%, #fc8019 0 7px, transparent 8px),
+        radial-gradient(circle at 38% 48%, #1ba672 0 6px, transparent 7px),
+        radial-gradient(circle at 70% 30%, #a65321 0 5px, transparent 6px),
+        linear-gradient(135deg, #ffe8d2, #ffcc9e);
+      position: relative; overflow: hidden;
+    }
+    .route {
+      position: absolute; left: 32%; top: 42%; width: 38%; height: 2px;
+      background: repeating-linear-gradient(90deg, #fc8019 0 8px, transparent 8px 14px);
+      transform: rotate(-12deg); transform-origin: left center;
+    }
+    .event {
+      background: #fff0e2; border-radius: 10px; padding: 8px 10px;
+      font-size: 12px; margin-top: 8px; color: #66412b;
+    }
+    .reset {
+      margin-top: 12px; width: 100%; border: 0; border-radius: 10px;
+      background: var(--orange-dark); color: #fff; font-weight: 800; padding: 10px; cursor: pointer;
+    }
+    .empty { padding: 40px 20px; text-align: center; color: #777; }
+    .cat-icons { display: flex; gap: 12px; padding: 10px 12px; overflow: auto; background: #fff; }
+    .cat-icons div { text-align: center; font-size: 11px; min-width: 58px; }
+    .cat-icons span { display: block; font-size: 26px; }
+    .listhead { background: #fff; }
+
+    /* Student menu: additive styles only; the original interface is unchanged. */
+    .ai-fab {
+      position: absolute; right: 12px; bottom: 68px; z-index: 5;
+      display: flex; align-items: center; gap: 7px; padding: 8px 12px 8px 8px;
+      border: 1px solid rgba(255,255,255,.36); border-radius: 30px;
+      background: linear-gradient(140deg, var(--amber-3), var(--amber));
+      color: #fff; box-shadow: 0 5px 16px rgba(112,48,10,.30);
+      font-family: inherit; font-size: 12px; font-weight: 800; cursor: pointer;
+      transition: transform .15s, box-shadow .15s;
+    }
+    .ai-fab.has-cart { bottom: 84px; }
+    .ai-fab:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(112,48,10,.35); }
+    .ai-fab:focus-visible, .ai-layer button:focus-visible, .ai-layer input:focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
+    .ai-fab-mark { display: grid; place-items: center; width: 28px; height: 28px; background: #ffe2c5; color: #9e3b00; border-radius: 50%; font-size: 17px; }
+    .ai-layer { position: absolute; inset: 0; z-index: 12; display: flex; flex-direction: column; background: #fff7f0; color: var(--ink); border-radius: 28px; overflow: hidden; }
+    .ai-header { flex: 0 0 auto; background: linear-gradient(145deg, var(--amber-3), var(--amber)); color: #fff; padding: 14px 14px 12px; }
+    .ai-header-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .ai-header-title { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .ai-header-title h3 { font-size: 17px; letter-spacing: -.025em; line-height: 1.2; }
+    .ai-header-title small { color: #ffead7; font-size: 11px; }
+    .ai-close { flex-shrink: 0; padding: 4px 8px; border: 0; border-radius: 8px; color: #fff; background: rgba(255,255,255,.13); font-size: 18px; cursor: pointer; }
+    .ai-timer { display: inline-flex; gap: 4px; align-items: center; flex-shrink: 0; background: rgba(255,255,255,.14); padding: 6px 8px; border-radius: 8px; font-size: 12px; font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .ai-timer.urgent { background: #fff1f1; color: #d13b4a; }
+    .ai-progress-row { display: flex; justify-content: space-between; gap: 8px; margin-top: 11px; color: #fff0e0; font-size: 11px; }
+    .ai-progress { height: 4px; border-radius: 5px; background: rgba(255,255,255,.16); margin-top: 6px; overflow: hidden; }
+    .ai-progress > div { height: 100%; background: #ffca8c; border-radius: 5px; transition: width .2s; }
+    .ai-body { flex: 1; min-height: 0; overflow: auto; padding: 9px 12px 12px; overscroll-behavior: contain; }
+    .ai-q { padding: 9px 10px; background: #fff; border: 1px solid #eee; border-radius: 12px; margin-bottom: 7px; }
+    .ai-q-title { display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 750; margin-bottom: 7px; }
+    .ai-q-title .ai-check { margin-left: auto; color: var(--green); font-size: 12px; }
+    .ai-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+    .ai-choice { border: 1px solid #efdacf; border-radius: 9px; padding: 7px 6px; background: #fff; color: var(--ink); font: inherit; font-size: 12px; text-align: center; cursor: pointer; min-height: 34px; font-weight: 600; }
+    .ai-choice.selected { border-color: #fc8019; background: #fff4e8; color: #b85000; font-weight: 800; }
+    .ai-field { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; font-size: 12px; color: #555; }
+    .ai-field label { flex: 1; min-width: 90px; }
+    .ai-field input { width: 126px; max-width: 100%; padding: 7px; font-family: inherit; font-size: 13px; border: 1px solid #ddd; border-radius: 8px; background: #fff; color: #222; }
+    .ai-form-footer { flex: 0 0 auto; background: #fff; border-top: 1px solid #eee; padding: 9px 12px 12px; }
+    .ai-primary { width: 100%; border: 0; background: var(--orange-dark); color: #fff; border-radius: 10px; padding: 11px 10px; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }
+    .ai-primary:disabled { background: #ddd; color: #777; cursor: not-allowed; }
+    .ai-footer-note { text-align: center; color: #777; font-size: 10.5px; margin-top: 5px; }
+    .ai-summary { display: flex; flex-wrap: wrap; gap: 5px; margin: 0 0 8px; }
+    .ai-summary span { background: #fff; border: 1px solid #f1dac7; border-radius: 20px; padding: 4px 7px; font-size: 11px; color: #9b4104; font-weight: 600; }
+    .ai-results-intro { font-size: 12px; line-height: 1.45; color: #666; margin-bottom: 9px; }
+    .ai-result { background: #fff; border: 1px solid #ececec; border-radius: 14px; padding: 10px; margin-bottom: 8px; display: grid; grid-template-columns: 49px minmax(0,1fr); gap: 8px; }
+    .ai-result-icon { width: 49px; height: 49px; display: grid; place-items: center; border-radius: 10px; font-size: 27px; }
+    .ai-result-title { font-size: 13px; font-weight: 800; line-height: 1.3; }
+    .ai-result-rest { color: #666; font-size: 11px; margin-top: 2px; }
+    .ai-result-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 7px; margin-top: 5px; font-size: 11px; color: #666; }
+    .ai-discount { color: var(--green-dark); font-weight: 750; }
+    .ai-club { display: block; color: #a84a00; background: #fff4e8; border-radius: 7px; padding: 4px 6px; font-size: 10.5px; margin-top: 6px; line-height: 1.3; }
+    .ai-result-bottom { grid-column: 1/-1; display: flex; align-items: end; justify-content: space-between; gap: 8px; border-top: 1px solid #f1f1f1; padding-top: 7px; }
+    .ai-price { font-size: 16px; font-weight: 850; }
+    .ai-incl { color: #777; font-size: 10.5px; margin-top: 2px; }
+    .ai-add { background: #fff; color: var(--green-dark); border: 1px solid #bfe9d8; border-radius: 8px; padding: 7px 14px; font-family: inherit; font-weight: 800; font-size: 12px; cursor: pointer; }
+    .ai-add:hover { background: var(--mint); }
+    .ai-secondary { width: 100%; color: var(--amber-3); background: #fff; border: 1px solid #f1c6a5; padding: 10px; cursor: pointer; border-radius: 9px; font: inherit; font-size: 13px; font-weight: 750; }
+    .ai-notice { padding: 10px; margin-bottom: 8px; background: #fff4e8; border-radius: 10px; font-size: 12px; line-height: 1.4; color: #814200; }
+    .ai-confirm { position: absolute; z-index: 14; inset: 0; background: rgba(80,32,6,.48); display: flex; align-items: end; }
+    .ai-confirm-panel { background: #fff; width: 100%; padding: 18px; border-radius: 20px 20px 0 0; }
+    .ai-confirm-panel h4 { font-size: 16px; margin-bottom: 8px; }
+    .ai-confirm-panel p { font-size: 13px; margin-bottom: 12px; color: #666; line-height: 1.4; }
+    .ai-confirm-panel button + button { margin-top: 8px; }
+
+    /* Optional delivery pooling controls use the existing orange palette and fonts. */
+    .pool-settings { background:#fff; margin:8px 12px; border-radius:14px; padding:12px; font-size:13px; }
+    .pool-head { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; }
+    .pool-eta { font-weight:800; color:var(--orange-dark); white-space:nowrap; }
+    .pool-base { display:flex; justify-content:space-between; gap:8px; font-size:11px; color:#777; border-bottom:1px solid #f1e6dd; padding-bottom:8px; }
+    .pool-option { margin-top:8px; border:1px solid #eee4dc; border-radius:10px; padding:10px; }
+    .pool-option.chosen { border-color:#f5a66a; background:#fff9f2; }
+    .pool-switch-row, .pool-check-row { display:flex; gap:9px; align-items:center; cursor:pointer; }
+    .pool-switch-row { justify-content:space-between; }
+    .pool-check-row { align-items:flex-start; }
+    .pool-switch-row small, .pool-check-row small { display:block; color:#777; font-size:11px; line-height:1.4; margin-top:3px; }
+    .pool-check-row input { width:17px; height:17px; flex-shrink:0; accent-color:var(--orange-dark); cursor:pointer; }
+    .pool-switch { appearance:none; width:40px; height:23px; background:#ddd; border-radius:16px; flex-shrink:0; position:relative; cursor:pointer; transition:background .15s; }
+    .pool-switch:before { content:""; width:17px; height:17px; position:absolute; left:3px; top:3px; border-radius:50%; background:white; box-shadow:0 1px 3px #0002; transition:left .15s; }
+    .pool-switch:checked { background:var(--orange-dark); }
+    .pool-switch:checked:before { left:20px; }
+    .pool-switch:focus-visible, .pool-cap-btn:focus-visible, .pool-check-row input:focus-visible { outline:2px solid var(--orange-dark); outline-offset:2px; }
+    .pool-cap-label { display:block; color:#555; font-size:11px; margin-top:10px; }
+    .pool-cap-choices { display:flex; gap:6px; margin:6px 0 8px; }
+    .pool-cap-btn { flex:1; border:1px solid #ead7c9; background:#fff; color:#634b37; border-radius:7px; font-family:inherit; font-weight:700; font-size:12px; cursor:pointer; padding:7px 2px; }
+    .pool-cap-btn.on { border-color:var(--orange-dark); color:var(--orange-dark); background:#fff0e0; }
+    .pool-compare { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:8px 0; padding:7px 0; border-top:1px solid #f3e5d8; border-bottom:1px solid #f3e5d8; }
+    .pool-compare small { display:block; font-size:10px; color:#777; margin-bottom:2px; }
+    .pool-compare b { font-size:13px; }
+    .pool-final { display:flex; justify-content:space-between; gap:8px; border-top:1px solid #f0e0d4; margin-top:10px; padding-top:9px; font-size:12px; }
+    .pool-final b { color:var(--orange-dark); }
+    .pool-alert { font-size:11px; padding:8px; background:#fff1f1; color:#9d2929; border-radius:8px; margin-top:7px; }
+    .pay:disabled, .reset:disabled { opacity:.45; cursor:not-allowed; }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <div class="hero">
+      <div>
+        <h1>Dynamic route clubbing · Swiggy prototype</h1>
+        <p>
+          Choose solo delivery, join a live pool, or start your own. <b style="color:#a33f00">Share handling and delivery fees</b> with a maximum group size you choose. Each extra member adds 2 minutes to delivery time.
+        </p>
+      </div>
+      <div class="legend">
+        <span class="chip">Standard fees <b>₹18 handling + ₹60 delivery</b></span>
+        <span class="chip">Club window <b>8 min</b></span>
+        <span class="chip">+2 min per extra member</span>
+      </div>
+    </div>
+
+    <div class="phones">
+      <div class="device a">
+        <div class="device-label"><div class="who"><span class="avatar">A</span> Person A</div><span>College hostel</span></div>
+        <div class="phone" id="phoneA"></div>
+      </div>
+      <div class="device b">
+        <div class="device-label"><div class="who"><span class="avatar">B</span> Person B</div><span>Discovery</span></div>
+        <div class="phone" id="phoneB"></div>
+      </div>
+      <aside class="ops">
+        <h3>How to test</h3>
+        <ol>
+          <li>Person A: add a KFC item, check “Start my own pool”, choose a maximum size, then pay.</li>
+          <li>Person B: open an eligible restaurant. Toggle “Join existing pool” to compare prices and delivery time.</li>
+          <li>Leave the toggle off for solo delivery, or check “Start my own pool” to open a separate pool.</li>
+          <li>Add anonymous members below. Fees, refunds and ETA update until the cap or 8-minute limit.</li>
+          <li>Tap AI Student Menu on either phone to answer 5 questions and see personalised dishes.</li>
+        </ol>
+        <div class="map"><div class="route"></div></div>
+        <div id="poolControls"></div>
+        <div id="opsFeed"></div>
+        <button class="reset" onclick="resetAll()">Reset demo</button>
+      </aside>
+    </div>
+  </div>
+
+<script>
+const RESTAURANTS = [
+  { id: "pizzahut", name: "Pizza Hut", cuisine: "Pizzas", time: "35-40 mins", km: "6.8 km", rating: "4.3 (8)", off: "60% OFF", offSub: "UPTO ₹110", emoji: "🍕", color: "#c62828", loc: "Prominent Mall" },
+  { id: "kfc", name: "KFC", cuisine: "Burgers, Fast Food, Rolls", time: "30-35 mins", km: "6.8 km", rating: "3.9 (26)", off: "70% OFF", offSub: "UPTO ₹140", emoji: "🍗", color: "#e53935", loc: "Prominent Mall" },
+  { id: "burgerking", name: "Burger King", cuisine: "Burgers, American", time: "30-35 mins", km: "6.6 km", rating: "4.1 (191)", off: "ITEMS AT ₹49", offSub: "", emoji: "🍔", color: "#f9a825", loc: "Prominent Mall" },
+  { id: "maa", name: "Maa Cloud Kitchen", cuisine: "Indian", time: "20-25 mins", km: "1.6 km", rating: "4.5 (134)", off: "20% OFF", offSub: "UPTO ₹50", emoji: "🫓", color: "#6d4c41", loc: "Aliganj" },
+  { id: "wendys", name: "Wendy's Burgers", cuisine: "Burgers", time: "40-45 mins", km: "5.1 km", rating: "4.4", off: "70% OFF", offSub: "UPTO ₹140", emoji: "🥪", color: "#c62828", loc: "Hazratganj" },
+  { id: "bakingo", name: "Bakingo", cuisine: "Bakery", time: "25-30 mins", km: "3.2 km", rating: "4.6", off: "60% OFF", offSub: "UPTO ₹120", emoji: "🍰", color: "#4e342e", loc: "Gomti Nagar" }
+];
+
+const MENUS = {
+  kfc: [
+    { id: "wings", name: "4 Pc Hot Wings & Regular Popcorn", price: 328, offer: 179, veg: false },
+    { id: "ultima", name: "Ultimate Savings Bucket", price: 1234, offer: 699, veg: false },
+    { id: "burger", name: "Zinger Burger", price: 219, offer: 149, veg: false }
+  ],
+  pizzahut: [
+    { id: "marg", name: "Margherita (Personal)", price: 299, offer: 169, veg: true },
+    { id: "paneer", name: "Tandoori Paneer", price: 399, offer: 249, veg: true }
+  ],
+  burgerking: [
+    { id: "whopper", name: "Whopper", price: 199, offer: 129, veg: false },
+    { id: "vegwh", name: "Veg Whopper", price: 179, offer: 99, veg: true }
+  ],
+  maa: [
+    { id: "thali", name: "Veg Thali", price: 180, offer: 129, veg: true }
+  ],
+  wendys: [
+    { id: "dave", name: "Dave's Single", price: 249, offer: 159, veg: false }
+  ],
+  bakingo: [
+    { id: "cake", name: "Chocolate Truffle Slice", price: 149, offer: 99, veg: true }
+  ]
+};
+
+
+// Sample student-friendly catalog for the prototype. All menus, rates and availability are illustrative.
+const AI_RESTAURANTS = [
+  { id:"campusrasoi",name:"Campus Rasoi",cuisine:"North Indian",time:"20-25 mins",km:"2.1 km",rating:"4.4",off:"STUDENT MENU",offSub:"",emoji:"🍛",color:"#915a33",loc:"Demo campus partner" },
+  { id:"campuswok",name:"Campus Wok",cuisine:"Chinese",time:"25-30 mins",km:"2.8 km",rating:"4.3",off:"STUDENT MENU",offSub:"",emoji:"🍜",color:"#c55c33",loc:"Demo campus partner" },
+  { id:"campusdosa",name:"South Corner",cuisine:"South Indian",time:"20-25 mins",km:"1.9 km",rating:"4.5",off:"STUDENT MENU",offSub:"",emoji:"🥥",color:"#376e50",loc:"Demo campus partner" }
+];
+RESTAURANTS.push(...AI_RESTAURANTS);
+const STUDENT_DISHES = {
+  campusrasoi: [
+    ["rajma","Mini Rajma Rice Bowl",59,"veg","main","north"], ["chole","Chole Rice Bowl",65,"veg","main","north"],
+    ["dal","Dal and Jeera Rice",55,"veg","main","north"], ["aloowrap","Aloo Tikki Wrap",45,"veg","snacks","north"],
+    ["paneerroll","Mini Paneer Roll",65,"veg","snacks","north"], ["eggmeal","Egg Curry with Rice",65,"egg","main","north"],
+    ["eggparatha","Egg Paratha Combo",59,"egg","main","north"], ["eggroll","Masala Egg Roll",49,"egg","snacks","north"],
+    ["eggtoast","Egg Toast",45,"egg","snacks","north"], ["chickenrice","Mini Chicken Rice Bowl",69,"nonveg","main","north"],
+    ["chickencurry","Chicken Curry with Rice (Mini)",69,"nonveg","main","north"], ["chickenroll","Mini Chicken Roll",59,"nonveg","snacks","north"],
+    ["chickenkebab","Chicken Seekh Snack",65,"nonveg","snacks","north"]
+  ],
+  campuswok: [
+    ["vegnoodle","Veg Hakka Noodles",59,"veg","main","chinese"], ["vegrice","Veg Fried Rice",55,"veg","main","chinese"],
+    ["vegmomo","Steamed Veg Momos",55,"veg","snacks","chinese"], ["spring","Veg Spring Rolls",49,"veg","snacks","chinese"],
+    ["eggrice","Egg Fried Rice",65,"egg","main","chinese"], ["eggnoodle","Egg Hakka Noodles",65,"egg","main","chinese"],
+    ["eggmomo","Egg Dumplings",59,"egg","snacks","chinese"], ["eggspring","Egg Spring Rolls",55,"egg","snacks","chinese"],
+    ["chickennod","Mini Chicken Noodles",69,"nonveg","main","chinese"], ["chickenfried","Mini Chicken Fried Rice",69,"nonveg","main","chinese"],
+    ["chickenmomo","Steamed Chicken Momos",65,"nonveg","snacks","chinese"], ["chickenspring","Chicken Spring Rolls",59,"nonveg","snacks","chinese"]
+  ],
+  campusdosa: [
+    ["dosameal","Masala Dosa",65,"veg","main","south"], ["uttapam","Onion Uttapam",59,"veg","main","south"],
+    ["idli","Idli with Chutney",45,"veg","snacks","south"], ["vada","Medu Vada",49,"veg","snacks","south"],
+    ["eggdosa","Egg Dosa",65,"egg","main","south"], ["egglemon","Egg Lemon Rice",65,"egg","main","south"],
+    ["eggidli","Mini Egg Paniyaram",55,"egg","snacks","south"], ["eggbaji","Egg Bajji",55,"egg","snacks","south"],
+    ["chickendosa","Mini Chicken Dosa",69,"nonveg","main","south"], ["chickenlemon","Mini Chicken Lemon Rice",69,"nonveg","main","south"],
+    ["chickenbites","Chicken 65 Bites",65,"nonveg","snacks","south"], ["chickenpuff","Chicken Curry Puff",59,"nonveg","snacks","south"]
+  ],
+  maa: [
+    ["studentdal","Student Dal Rice",59,"veg","main","north"], ["studentroll","Student Aloo Roll",49,"veg","snacks","north"],
+    ["studentegg","Egg Rice Bowl",65,"egg","main","north"], ["studenteggroll","Egg Kathi Roll",55,"egg","snacks","north"],
+    ["studentchicken","Mini Chicken Rice",69,"nonveg","main","north"], ["studentchickroll","Chicken Kathi Roll",65,"nonveg","snacks","north"]
+  ],
+  kfc: [["studentpopcorn","Mini Chicken Popcorn",65,"nonveg","snacks","other"],["studentwrap","Mini Crispy Chicken Wrap",69,"nonveg","main","other"]],
+  pizzahut: [["studentgarlic","Mini Garlic Bread",59,"veg","snacks","other"]],
+  burgerking: [["studentburger","Mini Veg Burger",65,"veg","snacks","other"]]
+};
+// Add enough distinct student dishes for every cuisine × diet × meal-type combination.
+// Prices and portions are illustrative campus offers, not live restaurant prices.
+const EXTRA_STUDENT_DISHES={
+  campusrasoi:[
+    ["kadhi","Mini Kadhi Rice",59,"veg","main","north"],["alooparathameal","Aloo Paratha with Curd",65,"veg","main","north"],
+    ["samosa","Two Punjabi Samosas",39,"veg","snacks","north"],["pakora","Mixed Veg Pakoras",49,"veg","snacks","north"],["tikkichaat","Mini Aloo Tikki Chaat",55,"veg","snacks","north"],
+    ["bhurji","Egg Bhurji with Roti",59,"egg","main","north"],["eggpulao","Masala Egg Pulao",65,"egg","main","north"],["eggmasala","Egg Masala with Paratha",69,"egg","main","north"],
+    ["eggchaat","Boiled Egg Chaat",45,"egg","snacks","north"],["eggpakora","Egg Pakoras",55,"egg","snacks","north"],["breadomelette","Bread Omelette",49,"egg","snacks","north"],
+    ["chickenpulao","Mini Chicken Pulao",65,"nonveg","main","north"],["keemarice","Mini Chicken Keema Rice",69,"nonveg","main","north"],["chickenrotimeal","Chicken Curry with Roti",69,"nonveg","main","north"],
+    ["tikkabites","Chicken Tikka Bites",65,"nonveg","snacks","north"],["chickenpakora","Chicken Pakoras",65,"nonveg","snacks","north"],["chickensamosa","Mini Chicken Samosas",59,"nonveg","snacks","north"]
+  ],
+  campuswok:[
+    ["schezwanveg","Veg Schezwan Rice",59,"veg","main","chinese"],["tofurice","Mini Tofu Rice Bowl",65,"veg","main","chinese"],["chillipaneermeal","Chilli Paneer Rice Bowl",69,"veg","main","chinese"],
+    ["chillipotato","Crispy Chilli Potato",49,"veg","snacks","chinese"],["vegwonton","Veg Wontons",49,"veg","snacks","chinese"],["paneerbites","Chilli Paneer Bites",65,"veg","snacks","chinese"],
+    ["eggschezwan","Egg Schezwan Rice",65,"egg","main","chinese"],["eggchilli","Egg Chilli Garlic Noodles",65,"egg","main","chinese"],["eggnoodlesoup","Egg Noodle Soup",59,"egg","main","chinese"],
+    ["eggwonton","Egg Wontons",55,"egg","snacks","chinese"],["eggpancake","Scallion Egg Pancake",49,"egg","snacks","chinese"],["eggdropsoup","Egg Drop Soup",49,"egg","snacks","chinese"],
+    ["chillisoup","Chicken Noodle Soup",65,"nonveg","main","chinese"],["chillichickenrice","Mini Chilli Chicken Rice",69,"nonveg","main","chinese"],["schezwanchicken","Mini Chicken Schezwan Rice",69,"nonveg","main","chinese"],
+    ["chickenwonton","Chicken Wontons",59,"nonveg","snacks","chinese"],["chickenbao","Steamed Chicken Bao",65,"nonveg","snacks","chinese"],["manchurianbites","Chicken Manchurian Bites",65,"nonveg","snacks","chinese"]
+  ],
+  campusdosa:[
+    ["lemonrice","Mini Lemon Rice",55,"veg","main","south"],["sambarrice","Sambar Rice Bowl",59,"veg","main","south"],["curdrice","Curd Rice",55,"veg","main","south"],
+    ["sundal","Chana Sundal",39,"veg","snacks","south"],["punugulu","Crispy Punugulu",45,"veg","snacks","south"],["paniyaram","Veg Kuzhi Paniyaram",49,"veg","snacks","south"],
+    ["eggappam","Egg Appam Combo",65,"egg","main","south"],["eggidi","Egg Curry with Idiyappam",69,"egg","main","south"],["eggmasalarice","Egg Masala Rice Bowl",65,"egg","main","south"],
+    ["eggbonda","Egg Bonda",49,"egg","snacks","south"],["egguttapam","Mini Egg Uttapam",59,"egg","snacks","south"],["pepperegg","Pepper Egg Fry",55,"egg","snacks","south"],
+    ["chettinadrice","Mini Chettinad Chicken Rice",69,"nonveg","main","south"],["chickenappam","Chicken Curry with Appam",69,"nonveg","main","south"],["keralachickenrice","Mini Kerala Chicken Rice",65,"nonveg","main","south"],
+    ["pepperchicken","Pepper Chicken Bites",65,"nonveg","snacks","south"],["keralacutlet","Kerala Chicken Cutlet",59,"nonveg","snacks","south"],["southchickensamosa","South Indian Chicken Samosas",59,"nonveg","snacks","south"]
+  ]
+};
+for(const [id,dishes] of Object.entries(EXTRA_STUDENT_DISHES)) STUDENT_DISHES[id].push(...dishes);
+// One illustrative student meal credit per order containing a qualifying campus-partner meal.
+// The base delivery/handling fees and route clubbing calculations remain unchanged.
+const STUDENT_MEAL_CREDIT=60;
+const CREDIT_PARTNERS=new Set(["campusrasoi","campuswok","campusdosa"]);
+
+const ORIGINAL_TAGS = {
+  wings:["nonveg","snacks","other"],ultima:["nonveg","main","other"],burger:["nonveg","main","other"],
+  marg:["veg","main","other"],paneer:["veg","main","other"],whopper:["nonveg","main","other"],vegwh:["veg","main","other"],
+  thali:["veg","main","north"],dave:["nonveg","main","other"],cake:["veg","snacks","other"]
+};
+for (const list of Object.values(MENUS)) for (const item of list) {
+  const [diet,kind,cuisine] = ORIGINAL_TAGS[item.id] || [item.veg ? "veg" : "nonveg","main","other"];
+  Object.assign(item,{diet,kind,cuisine});
+}
+for (const [restaurantId, dishes] of Object.entries(STUDENT_DISHES)) {
+  const list=MENUS[restaurantId] ||= [];
+  for (const [id,name,offer,diet,kind,cuisine] of dishes) list.push({
+    id,name,offer,price:offer+20,veg:diet==="veg",diet,kind,cuisine,pack:8,student:true,studentCredit:CREDIT_PARTNERS.has(restaurantId)
+  });
+}
+
+const HANDLING = 18;
+const DELIVERY = 60;
+// Incremental shared pickup costs preserve the original two-member handling tiers.
+const CLUB_RULES = {
+  same: { extraHandling: 0, extraDelivery: 0, label: "Same restaurant" },
+  neighbouring: { extraHandling: 4, extraDelivery: 10, label: "Neighbouring restaurant" },
+  enroute: { extraHandling: 6, extraDelivery: 20, label: "En route to IIML" }
+};
+const MALL_RESTAURANTS = ["pizzahut", "kfc", "burgerking"];
+const EN_ROUTE_RESTAURANTS = ["maa"];
+function matchType(from, to) {
+  if (!from || !to) return null;
+  if (from === to) return "same";
+  if (MALL_RESTAURANTS.includes(from) && MALL_RESTAURANTS.includes(to)) return "neighbouring";
+  if (MALL_RESTAURANTS.includes(from) && EN_ROUTE_RESTAURANTS.includes(to)) return "enroute";
+  return null;
+}
+const roundMoney = n => Math.round((n + Number.EPSILON)*100)/100;
+const money = n => roundMoney(n).toLocaleString("en-IN",{maximumFractionDigits:2});
+const sharedFee = (cost,count) => Math.ceil(cost*100/count-1e-7)/100;
+
+const POOL_MIN=2, POOL_MAX=6, DEFAULT_CAP=4, DELAY_PER_MEMBER=2;
+function etaFor(restaurantId,count=1) {
+  const rest=RESTAURANTS.find(r=>r.id===restaurantId);
+  const nums=(rest?.time||"30-35 mins").match(/\d+/g);
+  const delay=DELAY_PER_MEMBER*Math.max(0,count-1);
+  return (Number(nums[0])+delay)+"-"+(Number(nums[1])+delay)+" mins";
+}
+function poolOpen(c) { return !!c && now()<c.expiresAt && c.members.length<c.maxSize; }
+function activePools() { return pools.filter(poolOpen); }
+function poolById(poolId) { return pools.find(c=>c.orderId===poolId)||null; }
+function activeClub() { return activePools()[0]||null; }
+function remaining(c) {
+  if(!poolOpen(c))return "";
+  const s=Math.max(0,Math.ceil((c.expiresAt-now())/1000));
+  return Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+}
+function countdown(c) {
+  return '<span data-remain="'+c.orderId+'">'+remaining(c)+'</span>';
+}
+function offerForPool(c,userId,restaurantId) {
+  if (!poolOpen(c) || c.members.some(m=>m.userId===userId)) return null;
+  const type=c.members.some(m=>m.restaurantId===restaurantId)?"same":matchType(c.restaurantId,restaurantId);
+  if(!type)return null;
+  const rule=CLUB_RULES[type],count=c.members.length+1;
+  const handlingCost=c.handlingCost+rule.extraHandling, deliveryCost=c.deliveryCost+rule.extraDelivery;
+  const fee=Math.min(c.handle,sharedFee(handlingCost,count)), delivery=Math.min(c.delivery,sharedFee(deliveryCost,count));
+  const handlingSavings=roundMoney(HANDLING-fee), deliverySavings=roundMoney(DELIVERY-delivery);
+  const savings=roundMoney(handlingSavings+deliverySavings);
+  return {...rule,type,count,fee,delivery,handlingCost,deliveryCost,savings,handlingSavings,deliverySavings,
+    savingsPercent:Math.round(savings/(HANDLING+DELIVERY)*100),club:c,eta:etaFor(restaurantId,count),
+    maxEta:etaFor(restaurantId,c.maxSize),delay:DELAY_PER_MEMBER*(count-1)};
+}
+function clubOffer(userId,restaurantId,poolId=null) {
+  if(poolId)return offerForPool(poolById(poolId),userId,restaurantId);
+  return activePools().map(c=>offerForPool(c,userId,restaurantId)).filter(Boolean)
+    .sort((a,b)=>(a.fee+a.delivery)-(b.fee+b.delivery)||a.delay-b.delay||a.club.expiresAt-b.club.expiresAt)[0]||null;
+}
+function selectedOffer(u) {
+  return !u.schedule && u.poolMode==="join" && u.selectedPoolId ? clubOffer(u.id,u.restaurantId,u.selectedPoolId):null;
+}
+function poolQuoteText(o) { return "Handling ₹"+money(o.fee)+" · Delivery ₹"+money(o.delivery); }
+function startPool(order,maxSize) {
+  const c={restaurantId:order.restaurantId,by:order.userId,orderId:order.id,maxSize,
+    expiresAt:now()+CLUB_MS,members:[{orderId:order.id,userId:order.userId,restaurantId:order.restaurantId}],
+    handlingCost:HANDLING,deliveryCost:DELIVERY,handle:HANDLING,delivery:DELIVERY};
+  pools.push(c);order.poolId=c.orderId;order.poolCount=1;order.poolMax=maxSize;order.eta=etaFor(order.restaurantId);
+}
+function joinPool(order,offer) {
+  const c=offer.club;
+  if(!poolOpen(c))return false;
+  c.members.push({orderId:order.id,userId:order.userId,restaurantId:order.restaurantId});
+  c.handlingCost=offer.handlingCost;c.deliveryCost=offer.deliveryCost;c.handle=offer.fee;c.delivery=offer.delivery;
+  for(const m of c.members) {
+    const o=orders.find(x=>x.id===m.orderId);
+    if(!o)continue;
+    o.handle=c.handle;o.delivery=c.delivery;o.clubbed=true;
+    o.clubType=o.id===order.id?offer.type:(o.clubType||offer.type);
+    o.poolId=c.orderId;o.poolCount=c.members.length;o.poolMax=c.maxSize;o.eta=etaFor(o.restaurantId,c.members.length);
+    o.savings=roundMoney(HANDLING+DELIVERY-o.handle-o.delivery);
+    o.refund=roundMoney(Math.max(0,o.paidHandle+o.paidDelivery-o.handle-o.delivery));
+    const customer=users[o.userId];
+    if(customer)customer.toast=(o.id===order.id?"Joined ":"Pool now has ")+c.members.length+"/"+c.maxSize+" members · Save ₹"+money(o.savings)+" · ETA "+o.eta+".";
+  }
+  log(c.members.length+"/"+c.maxSize+" members · ₹"+money(c.handle)+" handling + ₹"+money(c.delivery)+" delivery · +"+DELAY_PER_MEMBER*(c.members.length-1)+" min.");
+  if(c.members.length===c.maxSize)log("Pool at capacity and closed to further joins.");
+  return true;
+}
+function simulatePoolMember(poolId,restaurantId) {
+  const c=poolById(poolId);
+  if(!poolOpen(c))return;
+  const restId=restaurantId||document.getElementById("simRestaurant-"+poolId)?.value;
+  const uid="sim"+(++simCounter),offer=offerForPool(c,uid,restId);
+  const r=RESTAURANTS.find(x=>x.id===restId);
+  if(!offer||!r)return;
+  const item=MENUS[restId][0];
+  const o={id:"oSim"+simCounter,userId:uid,name:"Anonymous member "+simCounter,restaurantId:restId,restaurant:r.name,
+    items:[{...item,qty:1}],handle:offer.fee,delivery:offer.delivery,paidHandle:offer.fee,paidDelivery:offer.delivery,
+    clubbed:true,clubType:offer.type,savings:offer.savings,refund:0,joinedExisting:true,at:now(),gst:Math.round(item.offer*.05),pack:item.pack??43};
+  orders.push(o);joinPool(o,offer);render();
+}
+function setPoolMode(uid,mode) {
+  const u=users[uid];
+  if(u.schedule)return;
+  if(mode==="join") {
+    const o=clubOffer(uid,u.restaurantId);
+    if(!o)return;
+    u.poolMode="join";u.selectedPoolId=o.club.orderId;
+  } else {
+    u.poolMode=mode;u.selectedPoolId=null;
+  }
+  u.toast=null;render();
+}
+function setPoolCap(uid,v) {
+  const n=Number(v);
+  if(!Number.isInteger(n)||n<POOL_MIN||n>POOL_MAX)return;
+  users[uid].maxPoolSize=n;render();
+}
+function clearPoolChoice(u) {u.poolMode="solo";u.selectedPoolId=null;u.maxPoolSize=DEFAULT_CAP;}
+function poolSettings(uid,t) {
+  const u=users[uid];
+  if(u.schedule)return '<div class="ship"><div class="opt on"><div><b>Scheduled delivery</b><div class="muted">Preferred delivery time</div></div><div>'+scheduleLabel(u.schedule)+'</div></div></div>';
+  const active=selectedOffer(u);
+  const preview=u.poolMode==="join"?active:clubOffer(uid,u.restaurantId);
+  const invalid=u.poolMode==="join"&&!active;
+  const baseline=etaFor(u.restaurantId), cap=u.maxPoolSize;
+  const eta=active?active.eta:baseline;
+  const maxEta=active?active.maxEta:u.poolMode==="start"?etaFor(u.restaurantId,cap):eta;
+  return `<div class="pool-settings">
+    <div class="pool-head"><b>Delivery options</b><span class="pool-eta">◷ ${eta}</span></div>
+    <div class="pool-base"><span>${active?"Pool delivery":"Standard delivery"}</span><span>${active?"+"+active.delay+" min · "+active.count+"/"+active.club.maxSize+" members":"No extra wait"}</span></div>
+    ${preview||invalid?`<div class="pool-option ${active?"chosen":""}">
+      <label class="pool-switch-row"><span><b>Join existing pool</b><small>${preview?preview.label+" · "+preview.count+"/"+preview.club.maxSize+" members after joining":"Pool is no longer available"}</small></span>
+        <input class="pool-switch" type="checkbox" role="switch" aria-label="Join existing pool" ${u.poolMode==="join"?"checked":""} onchange="setPoolMode('${uid}',this.checked?'join':'solo')"></label>
+      ${preview?`<div class="pool-compare"><div><small>Fee savings</small><b class="half">₹${money(preview.savings)}</b></div><div><small>With pool</small><b>${preview.eta}</b></div></div>
+        <div class="muted">You pay ₹${money(preview.fee+preview.delivery)} in shared fees (${poolQuoteText(preview)}) · +${preview.delay} min now · Max ETA ${preview.maxEta} · ${countdown(preview.club)} left</div>`:`<div class="pool-alert">This pool filled up or expired. Turn off the switch or start a new pool to continue.</div>`}
+    </div>`:""}
+    <div class="pool-option ${u.poolMode==="start"?"chosen":""}">
+      <label class="pool-check-row"><input type="checkbox" ${u.poolMode==="start"?"checked":""} onchange="setPoolMode('${uid}',this.checked?'start':'solo')"><span><b>Start my own pool</b><small>Invite others anonymously for up to 8 min.</small></span></label>
+      ${u.poolMode==="start"?`<div class="pool-cap-label">Maximum pool size (including you)</div>
+        <div class="pool-cap-choices" role="group" aria-label="Maximum pool size including you">${Array.from({length:POOL_MAX-POOL_MIN+1},(_,i)=>i+POOL_MIN).map(n=>`<button type="button" class="pool-cap-btn ${cap===n?"on":""}" aria-pressed="${cap===n}" onclick="setPoolCap('${uid}',${n})">${n}</button>`).join("")}</div>
+        <div class="pool-compare"><div><small>Max additional wait</small><b>+${(cap-1)*DELAY_PER_MEMBER} min</b></div><div><small>Max delivery ETA</small><b>${maxEta}</b></div></div>
+        <div class="muted">If all ${cap} members order from the same restaurant:</div>
+        <div class="pool-compare"><div><small>Final fees you pay</small><b>₹${money(sharedFee(HANDLING,cap)+sharedFee(DELIVERY,cap))}</b><div class="muted">Handling ₹${money(sharedFee(HANDLING,cap))} + delivery ₹${money(sharedFee(DELIVERY,cap))}</div></div><div><small>Maximum fee refund</small><b class="half">₹${money(HANDLING+DELIVERY-sharedFee(HANDLING,cap)-sharedFee(DELIVERY,cap))}</b><div class="muted">Of ₹${HANDLING+DELIVERY} paid upfront</div></div></div>
+        <div class="muted">Only the difference is refunded as members join. Everyone pays their share of both fees.</div>`:""}
+    </div>
+    <div class="pool-final"><span>Pay now <b>₹${money(t.pay)}</b></span><span>ETA <b>${eta}</b></span></div>
+  </div>`;
+}
+
+const CLUB_MS = 8 * 60 * 1000;
+
+const AI_LIMIT = 3 * 60 * 1000;
+const AI_LABELS = {
+  diet: {veg:"Veg",nonveg:"Non-veg",egg:"Egg",any:"No preference"},
+  kind: {main:"Main course",snacks:"Snacks"},
+  when: {now:"Order now",later:"Schedule for later"},
+  cuisine: {north:"North Indian",chinese:"Chinese",south:"South Indian",any:"Surprise me",other:"Other cuisine"}
+};
+const AI_DEFAULTS = {budget:"150",diet:"any",kind:"main",when:"now",cuisine:"any"};
+const AI_SAMPLE_HISTORY = {
+  A:{cuisine:"north",diet:"veg",spend:125}, B:{cuisine:"chinese",diet:"nonveg",spend:145}
+};
+let aiSessions = {A:null,B:null};
+
+function aiDefaultTime() {
+  const d=new Date(Date.now()+60*60*1000);
+  d.setMinutes(Math.ceil(d.getMinutes()/15)*15,0,0);
+  return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
+}
+function aiNew(answers={}) {
+  return {open:true,mode:"form",deadline:Date.now()+AI_LIMIT,answers:{...answers},
+    custom:"",time:aiDefaultTime(),auto:false,pending:null};
+}
+function aiOpen(uid) { aiSessions[uid]=aiNew(); render(); }
+function aiClose(uid) { aiSessions[uid]=null; render(); }
+function aiEdit(uid) {
+  const old=aiSessions[uid];
+  aiSessions[uid]=aiNew(old.answers);
+  aiSessions[uid].custom=old.custom; aiSessions[uid].time=old.time;
+  render();
+}
+function aiTimeLeft(s) {
+  const secs=Math.max(0,Math.ceil((s.deadline-Date.now())/1000));
+  return Math.floor(secs/60)+":"+String(secs%60).padStart(2,"0");
+}
+function aiValidTime(t) { return /^([01]\d|2[0-3]):[0-5]\d$/.test(t); }
+function aiComplete(s,k) {
+  const ans=s.answers[k];
+  if (!ans) return false;
+  if (k==="budget"&&ans==="custom") return Number.isInteger(Number(s.custom))&&Number(s.custom)>0&&Number(s.custom)<=100000;
+  if (k==="when"&&ans==="later") return aiValidTime(s.time);
+  return true;
+}
+function aiCount(s) { return Object.keys(AI_DEFAULTS).filter(k=>aiComplete(s,k)).length; }
+function aiSelect(uid,key,value) { const s=aiSessions[uid]; s.answers[key]=value; render(); }
+function aiInput(uid,key,val) {
+  const s=aiSessions[uid]; if (!s) return;
+  s[key]=val;
+  const count=aiCount(s);
+  const progress=document.getElementById("ai-progress-"+uid);
+  const bar=document.getElementById("ai-bar-"+uid);
+  const btn=document.getElementById("ai-submit-"+uid);
+  if(progress)progress.textContent=count+" of 5 answered";
+  if(bar)bar.style.width=(count*20)+"%";
+  if(btn)btn.disabled=count!==5;
+}
+function aiSubmit(uid,auto=false,refresh=true) {
+  const s=aiSessions[uid]; if(!s||s.mode!=="form")return;
+  if(!auto&&aiCount(s)!==5)return;
+  if(auto) {
+    s.auto=aiCount(s)!==5;
+    for(const k of Object.keys(AI_DEFAULTS)) if(!aiComplete(s,k)) {
+      if(k==="when"&&s.answers.when==="later"){s.time=aiDefaultTime();}
+      else s.answers[k]=AI_DEFAULTS[k];
+    }
+  }
+  s.mode="results";
+  if(refresh)render();
+}
+function aiBudget(s){return Number(s.answers.budget==="custom"?s.custom:s.answers.budget);}
+function aiSchedule(s) {
+  if(s.answers.when!=="later") return null;
+  const [h,m]=s.time.split(":").map(Number);
+  const d=new Date();
+  d.setHours(h,m,0,0);
+  if(d.getTime()<=Date.now())d.setDate(d.getDate()+1);
+  return d.getTime();
+}
+function scheduleLabel(ts) {
+  const d=new Date(ts), today=new Date();
+  const label=d.toDateString()===today.toDateString()?"Today":"Tomorrow";
+  return label+" · "+d.toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"});
+}
+function aiHistory(uid) {
+  const prior=orders.filter(o=>o.userId===uid);
+  if(!prior.length)return AI_SAMPLE_HISTORY[uid];
+  const items=prior.flatMap(o=>o.items);
+  const counts={};
+  for(const it of items)counts[it.cuisine]=(counts[it.cuisine]||0)+it.qty;
+  const top=Object.keys(counts).sort((a,b)=>counts[b]-counts[a])[0];
+  const spend=Math.round(prior.reduce((sum,o)=>sum+o.items.reduce((v,it)=>v+it.offer*it.qty,0)+o.handle+(o.delivery??DELIVERY)+(o.pack??43)+(o.gst??0)-(o.studentCredit??0),0)/prior.length);
+  return {cuisine:top,diet:items[items.length-1]?.diet,spend};
+}
+function aiEta(rest,clubOffer) { return clubOffer?.eta||rest.time; }
+function aiCandidates(uid) {
+  const s=aiSessions[uid],a=s.answers,budget=aiBudget(s),scheduled=aiSchedule(s),hist=aiHistory(uid);
+  const candidates=[];
+  for(const r of RESTAURANTS) {
+    for(const it of MENUS[r.id]||[]) {
+      if(a.diet!=="any"&&it.diet!==a.diet)continue;
+      if(it.kind!==a.kind)continue;
+      if(a.cuisine!=="any"&&it.cuisine!==a.cuisine)continue;
+      const club=scheduled?null:clubOffer(uid,r.id);
+      const t=cartTotal({id:uid,restaurantId:r.id,cart:[{...it,qty:1}],schedule:scheduled,poolMode:club?"join":"solo",selectedPoolId:club?.club.orderId});
+      // Prioritise affordability, real club savings and sample/past preferences without relaxing explicit answers.
+      const score=(club?25+club.savings*.4:0)+(it.cuisine===hist.cuisine?7:0)
+        +(it.diet===hist.diet?4:0)-Math.abs(t.pay-Math.min(hist.spend,budget))*.08-t.pay*.12;
+      candidates.push({r,it,t,club,exact:true,score,scheduled});
+    }
+  }
+  return candidates;
+}
+function aiWithinBudget(x,s) {
+  const budget=aiBudget(s);
+  return s.answers.budget==="custom"?x.t.pay<=budget:x.t.pay<budget;
+}
+function aiRecommendations(uid) {
+  const s=aiSessions[uid],a=s.answers,remaining=aiCandidates(uid).filter(x=>aiWithinBudget(x,s));
+  const selected=[],cuisines={},diets={},restaurants={};
+  while(selected.length<5&&remaining.length) {
+    const score=x=>x.score-(a.cuisine==="any"?(cuisines[x.it.cuisine]||0)*15:0)
+      -(a.diet==="any"?(diets[x.it.diet]||0)*10:0)-(restaurants[x.r.id]||0)*2;
+    remaining.sort((x,y)=>score(y)-score(x)||x.t.pay-y.t.pay||x.it.name.localeCompare(y.it.name));
+    const x=remaining.shift();selected.push(x);
+    cuisines[x.it.cuisine]=(cuisines[x.it.cuisine]||0)+1;diets[x.it.diet]=(diets[x.it.diet]||0)+1;
+    restaurants[x.r.id]=(restaurants[x.r.id]||0)+1;
+  }
+  return selected;
+}
+function aiBudgetSuggestion(uid) {
+  const prices=aiCandidates(uid).map(x=>x.t.pay).sort((a,b)=>a-b);
+  if(!prices.length)return null;
+  return {min:prices[0],five:prices.length>=5?Math.ceil(prices[4]):null};
+}
+function aiUseBudget(uid,amount) {
+  const s=aiSessions[uid];
+  if(!s||s.mode!=="results"||!Number.isFinite(amount)||amount<1)return;
+  s.answers.budget="custom";s.custom=String(Math.ceil(amount));render();
+}
+function aiFab(uid) {
+  const u=users[uid];
+  if(!["home","list","menu","track"].includes(u.screen))return "";
+  return '<button class="ai-fab '+(u.cart.length?"has-cart":"")+'" type="button" onclick="aiOpen(\''+uid+'\')" aria-label="Open AI student menu"><span class="ai-fab-mark" aria-hidden="true">✦</span><span>AI Student Menu</span></button>';
+}
+function aiChoice(uid,s,key,val,label) {
+  return '<button type="button" class="ai-choice '+(s.answers[key]===val?'selected':'')+'" aria-pressed="'+(s.answers[key]===val)+'" onclick="aiSelect(\''+uid+'\',\''+key+'\',\''+val+'\')">'+label+'</button>';
+}
+function aiQuestion(uid,s,key,title,options,extra="") {
+  return '<section class="ai-q"><div class="ai-q-title">'+title+(aiComplete(s,key)?'<span class="ai-check">✓</span>':'')+'</div><div class="ai-choices">'+options.map(([v,l])=>aiChoice(uid,s,key,v,l)).join("")+'</div>'+extra+'</section>';
+}
+function aiForm(uid,s) {
+  const count=aiCount(s);
+  const custom=s.answers.budget==="custom"?'<div class="ai-field"><label for="ai-budget-'+uid+'">Maximum payable (₹)</label><input id="ai-budget-'+uid+'" type="number" min="1" max="100000" inputmode="numeric" placeholder="Amount" value="'+(Number(s.custom)>0?Number(s.custom):'')+'" oninput="aiInput(\''+uid+'\',\'custom\',this.value)"></div>':"";
+  const timing=s.answers.when==="later"?'<div class="ai-field"><label for="ai-delivery-'+uid+'">Preferred delivery time</label><input id="ai-delivery-'+uid+'" type="time" value="'+(aiValidTime(s.time)?s.time:'')+'" oninput="aiInput(\''+uid+'\',\'time\',this.value)"></div>':"";
+  return '<div class="ai-header"><div class="ai-header-row"><div class="ai-header-title"><div class="ai-fab-mark">✦</div><div><h3>AI Student Menu</h3><small>Five quick questions</small></div></div><span class="ai-timer" data-ai-time="'+uid+'">◷ '+aiTimeLeft(s)+'</span><button class="ai-close" onclick="aiClose(\''+uid+'\')" aria-label="Close AI menu">×</button></div><div class="ai-progress-row"><span id="ai-progress-'+uid+'">'+count+' of 5 answered</span><span>3 min to personalise</span></div><div class="ai-progress"><div id="ai-bar-'+uid+'" style="width:'+(count*20)+'%"></div></div></div>'+
+  '<div class="ai-body">'+
+  aiQuestion(uid,s,"budget","What’s your budget?",[["100","Under ₹100"],["150","Under ₹150"],["200","Under ₹200"],["custom","Custom"]],custom)+
+  aiQuestion(uid,s,"diet","What’s your food preference?",Object.entries(AI_LABELS.diet))+
+  aiQuestion(uid,s,"kind","What are you looking for?",Object.entries(AI_LABELS.kind))+
+  aiQuestion(uid,s,"when","When would you like your food?",Object.entries(AI_LABELS.when),timing)+
+  aiQuestion(uid,s,"cuisine","What cuisine are you craving?",[["north","North Indian"],["chinese","Chinese"],["south","South Indian"],["any","Surprise me"]])+
+  '</div><div class="ai-form-footer"><button class="ai-primary" id="ai-submit-'+uid+'" '+(count!==5?'disabled':'')+' onclick="aiSubmit(\''+uid+'\')">✦ Show my menu</button><div class="ai-footer-note">Your choices are used when time runs out; missing answers use defaults.</div></div>';
+}
+function aiResultCard(uid,x) {
+  const {r,it,t,club,exact,scheduled}=x;
+  const diet=AI_LABELS.diet[it.diet]||"";
+  const tag=it.diet==="veg"?"🟢":it.diet==="egg"?"🟡":"🔺";
+  const priceBefore=roundMoney(t.pay+t.studentCredit+(club?club.savings:0));
+  return '<article class="ai-result"><div class="ai-result-icon" style="background:'+r.color+'22">'+r.emoji+'</div><div><div class="ai-result-title">'+tag+' '+it.name+'</div><div class="ai-result-rest">'+r.name+' · '+diet+' · '+AI_LABELS.cuisine[it.cuisine]+'</div><div class="ai-result-meta"><span>◷ '+(scheduled?scheduleLabel(scheduled):aiEta(r,club))+'</span><span class="ai-discount">₹'+(it.price-it.offer)+' off</span>'+(t.studentCredit?'<span class="ai-discount">₹'+money(t.studentCredit)+' student credit (demo)</span>':'')+'</div>'+
+  (club?'<span class="ai-club">● '+club.label+' · '+club.count+'/'+club.club.maxSize+'-member pool · '+poolQuoteText(club)+' · '+countdown(club.club)+' left</span>':'')+
+  '</div><div class="ai-result-bottom"><div><div class="ai-price">'+((club||t.studentCredit)?'<span class="strike">₹'+money(priceBefore)+'</span> ':'')+'₹'+money(t.pay)+'</div><div class="ai-incl">Total incl. GST, packaging, handling & delivery</div></div><button class="ai-add" onclick="aiAdd(\''+uid+'\',\''+r.id+'\',\''+it.id+'\')" aria-label="'+(club?'Join pool and add ':'Add ')+it.name+'">'+(club?'JOIN & ADD':'ADD +')+'</button></div></article>';
+}
+function aiResults(uid,s) {
+  const recs=aiRecommendations(uid),a=s.answers;
+  let notice="";
+  if(s.auto)notice+='<div class="ai-notice">Time’s up! We used your selected answers and defaults for unanswered questions.</div>';
+  if(recs.length<5) {
+    const hint=aiBudgetSuggestion(uid);
+    const message=recs.length?'Only '+recs.length+' exact matches fit your budget.':'No exact matches fit this budget.';
+    notice+='<div class="ai-notice">'+message+(hint?' Lowest matching total: ₹'+money(hint.min)+'.':'')+
+      (hint?.five?' Up to ₹'+hint.five+' gives five matching options.<button class="ai-secondary" style="margin-top:8px" onclick="aiUseBudget(\''+uid+'\','+hint.five+')">Set budget to ₹'+hint.five+'</button>':' Edit your preferences to see more options.')+'</div>';
+  }
+  if(a.when==="later")notice+='<div class="ai-notice">Scheduled delivery · '+scheduleLabel(aiSchedule(s))+'. Live clubbing is only available for orders placed now.</div>';
+  const summary=["Up to ₹"+aiBudget(s),AI_LABELS.diet[a.diet],AI_LABELS.kind[a.kind],AI_LABELS.when[a.when],AI_LABELS.cuisine[a.cuisine]];
+  return '<div class="ai-header"><div class="ai-header-row"><div class="ai-header-title"><span class="ai-fab-mark">✦</span><div><h3>Your student menu</h3><small>'+recs.length+' personalised '+(recs.length===1?"dish":"dishes")+'</small></div></div><button class="ai-close" onclick="aiClose(\''+uid+'\')" aria-label="Close recommendations">×</button></div></div>'+
+  '<div class="ai-body"><div class="ai-summary">'+summary.map(x=>'<span>'+x+'</span>').join("")+'</div><p class="ai-results-intro">Based on your answers and demo order history. All prices include fees and any labelled student meal credit. “Join & add” opts into a live pool; you can change this at checkout.</p>'+notice+recs.map(x=>aiResultCard(uid,x)).join("")+'</div><div class="ai-form-footer"><button class="ai-secondary" onclick="aiEdit(\''+uid+'\')">Edit preferences</button></div>';
+}
+function aiOverlay(uid) {
+  const s=aiSessions[uid];
+  if(!s?.open)return "";
+  let confirm="";
+  if(s.pending)confirm='<div class="ai-confirm"><div class="ai-confirm-panel"><h4>Replace your cart?</h4><p>Your current cart contains items from another restaurant. Adding this dish will remove those items.</p><button class="ai-primary" onclick="aiConfirm(\''+uid+'\',true)">Replace cart & add</button><button class="ai-secondary" onclick="aiConfirm(\''+uid+'\',false)">Keep existing cart</button></div></div>';
+  return  '<div class="ai-layer" data-mode="'+s.mode+'" role="dialog" aria-label="AI student menu" aria-modal="true">'+(s.mode==="form"?aiForm(uid,s):aiResults(uid,s))+confirm+'</div>';
+}
+function aiAdd(uid,restId,itemId,replace=false) {
+  const s=aiSessions[uid],u=users[uid];
+  if(!s||s.mode!=="results")return;
+  const rec=aiRecommendations(uid).find(x=>x.r.id===restId&&x.it.id===itemId);
+  if(!rec){render();return;}
+  if(u.cart.length&&u.restaurantId!==restId&&!replace){s.pending={restId,itemId};render();return;}
+  if(u.restaurantId!==restId)u.cart=[];
+  u.schedule=aiSchedule(s);
+  clearPoolChoice(u);
+  if(rec.club&&!u.schedule) {u.poolMode="join";u.selectedPoolId=rec.club.club.orderId;}
+  u.restaurantId=restId;
+  u.screen="cart";
+  aiSessions[uid]=null;
+  addById(uid,restId,itemId);
+}
+function aiConfirm(uid,yes) {
+  const s=aiSessions[uid],pending=s?.pending;
+  if(!pending)return;
+  s.pending=null;
+  if(yes)aiAdd(uid,pending.restId,pending.itemId,true);
+  else render();
+}
+function aiTick() {
+  let changed=false;
+  for(const uid of ["A","B"]) {
+    const s=aiSessions[uid];
+    if(!s?.open||s.mode!=="form")continue;
+    if(Date.now()>=s.deadline){aiSubmit(uid,true,false);changed=true;continue;}
+    document.querySelectorAll('[data-ai-time="'+uid+'"]').forEach(el=>{
+      el.textContent="◷ "+aiTimeLeft(s);
+      el.classList.toggle("urgent",s.deadline-Date.now()<=30000);
+    });
+  }
+  return changed;
+}
+
+const users = {
+  A: { id: "A", name: "Person A", screen: "home", restaurantId: null, cart: [], ship: "standard", toast: null, schedule: null, poolMode:"solo", selectedPoolId:null, maxPoolSize:DEFAULT_CAP },
+  B: { id: "B", name: "Person B", screen: "list", restaurantId: null, cart: [], ship: "standard", toast: null, schedule: null, poolMode:"solo", selectedPoolId:null, maxPoolSize:DEFAULT_CAP }
+};
+
+let pools = []; // Independent live or closed pools, each with a chosen cap.
+let simCounter = 0;
+let orders = [];
+let logs = [];
+let clock = Date.now();
+
+function log(msg) {
+  logs.unshift({ t: new Date().toLocaleTimeString(), msg });
+  logs = logs.slice(0, 6);
+}
+
+function now() { return clock; }
+
+function cartTotal(u) {
+  const items = u.cart.reduce((s, i) => s + i.offer * i.qty, 0);
+  const gst = Math.round(items * 0.05);
+  const pack = u.cart.length ? Math.max(...u.cart.map(i=>i.pack??43)) : 43;
+  const offer=selectedOffer(u);
+  const handle = offer?.fee ?? HANDLING, delivery=offer?.delivery??DELIVERY;
+  const gross=roundMoney(items+gst+pack+handle+delivery);
+  const studentCredit=u.cart.some(i=>i.studentCredit)?Math.min(STUDENT_MEAL_CREDIT,gross):0;
+  return {items,gst,pack,handle,delivery,studentCredit,savings:roundMoney(HANDLING+DELIVERY-handle-delivery),
+    pay:roundMoney(gross-studentCredit),eta:offer?.eta||etaFor(u.restaurantId),offer};
+}
+
+function addItem(uid, restId, item) {
+  const u = users[uid];
+  u.restaurantId = restId;
+  const found = u.cart.find(x => x.id === item.id);
+  if (found) found.qty += 1;
+  else u.cart.push({ ...item, qty: 1 });
+  u.toast = item.name + " added";
+  setTimeout(() => { if (u.toast && u.toast.includes("added")) { u.toast = null; render(); } }, 1400);
+  render();
+}
+
+function qty(uid, itemId, d) {
+  const u = users[uid];
+  const it = u.cart.find(x => x.id === itemId);
+  if (!it) return;
+  it.qty += d;
+  if (it.qty <= 0) u.cart = u.cart.filter(x => x.id !== itemId);
+  if (!u.cart.length) {u.screen="menu";clearPoolChoice(u);}
+  render();
+}
+
+function go(uid, screen, restId) {
+  const u = users[uid];
+  if (screen === "menu" && restId && u.restaurantId && restId !== u.restaurantId && u.cart.length) {
+    u.cart = [];
+    u.schedule = null;
+    clearPoolChoice(u);
+  }
+  if (restId && restId!==u.restaurantId) clearPoolChoice(u);
+  if (restId) u.restaurantId = restId;
+  if (u.screen !== screen) u.toast = null;
+  u.screen = screen;
+  render();
+}
+
+function addById(uid, restId, itemId) {
+  const item = (MENUS[restId] || []).find(x => x.id === itemId);
+  if (item) addItem(uid, restId, item);
+}
+
+function placeOrder(uid) {
+  const u=users[uid];
+  if(!u.cart.length)return;
+  clock=Date.now();
+  const offer=selectedOffer(u);
+  if(u.poolMode==="join"&&!u.schedule&&!offer) {
+    u.toast="Pool no longer available. Choose solo delivery or start your own pool.";
+    render();return;
+  }
+  const t=cartTotal(u);
+  const order={id:"o"+Math.random().toString(36).slice(2,9),userId:uid,name:u.name,
+    restaurantId:u.restaurantId,restaurant:RESTAURANTS.find(r=>r.id===u.restaurantId).name,
+    items:u.cart.map(x=>({...x})),handle:t.handle,delivery:t.delivery,paidHandle:t.handle,paidDelivery:t.delivery,
+    clubbed:!!offer,clubType:offer?.type??null,savings:t.savings,refund:0,joinedExisting:!!offer,
+    schedule:u.schedule,gst:t.gst,pack:t.pack,studentCredit:t.studentCredit,at:now(),eta:t.eta,poolMode:u.schedule?"solo":u.poolMode};
+  orders.push(order);
+  if(offer)joinPool(order,offer);
+  else if(u.schedule) {
+    u.toast="Scheduled order confirmed · "+scheduleLabel(u.schedule);
+    log("Scheduled order confirmed. Regular delivery and handling fees apply.");
+  } else if(u.poolMode==="start") {
+    startPool(order,u.maxPoolSize);
+    u.toast="Pool started · 1/"+u.maxPoolSize+" members · ETA "+order.eta+".";
+    log(u.name+" opened a "+u.maxPoolSize+"-member pool from "+order.restaurant+".");
+  } else {
+    u.toast="Solo order placed · ETA "+order.eta+".";
+    log(u.name+" ordered solo. Regular fees and no pool delay.");
+  }
+  u.screen="track";u.cart=[];u.schedule=null;clearPoolChoice(u);render();
+}
+
+function resetAll() {
+  users.A = { id: "A", name: "Person A", screen: "home", restaurantId: null, cart: [], ship: "standard", toast: null, schedule: null, poolMode:"solo", selectedPoolId:null, maxPoolSize:DEFAULT_CAP };
+  users.B = { id: "B", name: "Person B", screen: "list", restaurantId: null, cart: [], ship: "standard", toast: null, schedule: null, poolMode:"solo", selectedPoolId:null, maxPoolSize:DEFAULT_CAP };
+  pools = []; orders = []; logs = []; simCounter=0; clock = Date.now(); aiSessions = {A:null,B:null};
+  log("Demo reset.");
+  render();
+}
+
+function statusBar(dark) {
+  return `<div class="status-bar ${dark ? "dark" : ""}"><span>16:01</span><span>46%</span></div>`;
+}
+
+function nav(uid, active) {
+  return `<div class="nav">
+    <div class="${active==="food"?"on":""}" onclick="go('${uid}','home')">🍔<br>Food</div>
+    <div onclick="go('${uid}','list')">99<br>99 store</div>
+    <div>♡<br>EatRight</div>
+    <div>↺<br>Reorder</div>
+  </div>`;
+}
+
+function paybar(uid) {
+  const u = users[uid];
+  if (!u.cart.length) return "";
+  const t = cartTotal(u);
+  const half = t.savings>0;
+  const next = u.screen === "cart" ? "checkout" : "cart";
+  const label = u.screen === "cart" ? "Pay ₹" + money(t.pay) : "View cart · ₹" + money(t.pay);
+  return `<div class="paybar">
+    <div>
+      <div class="muted">PAY USING · UPI</div>
+      <div><b>₹${money(t.pay)}</b> ${half ? '<span class="half">club −₹'+money(t.savings)+'</span>' : ""}</div>
+    </div>
+    <button class="pay" onclick="go('${uid}','${next}')">${label}</button>
+  </div>`;
+}
+
+function toast(u) {
+  return u.toast ? `<div class="toast">${u.toast}</div>` : "";
+}
+
+function home(uid) {
+  const ping=activePools().find(c=>!c.members.some(m=>m.userId===uid));
+  const available=!!ping;
+  return `${statusBar(true)}
+  <div class="screen home">
+    <div class="loc">
+      <div><h3>College ▾</h3><small>Hostel No. 12, IIM Lucknow</small></div>
+      <div class="menu-dot">≡</div>
+    </div>
+    <div class="tabs-top">
+      <div class="tab-card active"><span class="ico">🍔</span>Food</div>
+      <div class="tab-card"><span class="ico">🛒</span>Instamart</div>
+      <div class="tab-card"><span class="ico">🍽️</span>Dineout</div>
+      <div class="tab-card"><span class="ico">🪩</span>Scenes</div>
+    </div>
+    <div class="search-row">
+      <div class="search">🔎 Try ‘Fatright’</div>
+      <div class="veg">VEG</div>
+    </div>
+    <div class="cats">
+      <span class="on">All</span><span>99 Store</span><span>Offers</span><span>Street Hits</span><span>Gourmet</span>
+    </div>
+    <div class="promo">
+      <h2>DECEMBER</h2>
+      <div class="promo-row">
+        <div class="p-card">Unbeatable Deals<b>70% OFF</b></div>
+        <div class="p-card">Party Under<b>₹1499</b></div>
+        <div class="p-card">Min. ₹200 OFF<b>%</b></div>
+      </div>
+    </div>
+    <div class="section">
+      <h4>Reorder from favourites</h4>
+      <div class="h-scroll">
+        ${RESTAURANTS.slice(0,4).map(r => `
+          <div class="fav" onclick="go('${uid}','menu','${r.id}')">
+            <div class="imgwrap"><div class="img" style="background:${r.color}">${r.emoji}</div>
+              <div class="off">${r.off}</div></div>
+            <div class="meta"><b>${r.name.split(" ")[0]}</b><div class="star">★ ${r.rating.split(" ")[0]} · ${r.time.split(" ")[0]}</div></div>
+          </div>`).join("")}
+      </div>
+    </div>
+    ${available ? `<div class="section"><div class="live"><span class="dot"></span> Route club live · ${ping.members.length}/${ping.maxSize} members · ${RESTAURANTS.find(r=>r.id===ping.restaurantId).name} · ${countdown(ping)}</div></div>` : ""}
+  </div>${nav(uid,"food")}${toast(users[uid])}`;
+}
+
+function restCard(uid, r) {
+  const offer = clubOffer(uid, r.id);
+  return `<div class="rest" onclick="go('${uid}','menu','${r.id}')">
+    ${offer ? `<div class="ping">✨ ${offer.label} · Save ₹${money(offer.savings)}</div>` : ""}
+    <div class="thumb" style="background:${r.color}">${r.emoji}<div class="off">${r.off}<br><small>${r.offSub}</small></div></div>
+    <div>
+      <h5>${r.name}</h5>
+      <div class="star">★ ${r.rating} · ${r.time}</div>
+      <div class="sub">${r.cuisine}<br>${r.loc} · ${r.km}</div>
+      ${offer ? `<div class="live"><span class="dot"></span> ${offer.count-1}/${offer.club.maxSize} in pool · ${countdown(offer.club)} left</div><div class="sub"><span class="half">${poolQuoteText(offer)}</span><br>If you join · ${offer.eta}</div>` : ""}
+    </div>
+  </div>`;
+}
+
+function list(uid) {
+  return `${statusBar(false)}
+  <div class="screen" style="background:#fff7f0">
+    <div class="listhead">
+      <div class="cats" style="color:#333; padding-top:10px">
+        <span class="on" style="color:var(--orange)">All</span><span>99 Store</span><span>Offers</span><span>Street Hits</span>
+      </div>
+      <div class="cat-icons">
+        <div><span>🍱</span>Meals</div><div><span>🌯</span>Roll</div><div><span>🍵</span>Tea</div>
+        <div><span>🍔</span>Burger</div><div><span>🍰</span>Cake</div>
+      </div>
+    </div>
+    ${RESTAURANTS.map(r => restCard(uid, r)).join("")}
+  </div>${nav(uid,"food")}${toast(users[uid])}`;
+}
+
+function menu(uid) {
+  const u = users[uid];
+  const r = RESTAURANTS.find(x => x.id === u.restaurantId) || RESTAURANTS[1];
+  const items = MENUS[r.id] || MENUS.kfc;
+  const offer = u.schedule ? null : clubOffer(uid, r.id);
+  return `${statusBar(false)}
+  <div class="screen" style="background:#fff7f0">
+    <div class="backbar">
+      <button onclick="go('${uid}','list')">←</button>
+      Search in ${r.name}
+      <span style="margin-left:auto">🎤</span>
+    </div>
+    ${offer ? `<div class="save-banner">✨ ${offer.label} · Optional pool · ${offer.count}/${offer.club.maxSize} members · ${poolQuoteText(offer)} · ETA ${offer.eta} · ${countdown(offer.club)} left</div>` : ""}
+    <div class="filters">
+      <span class="pill">🟢 Veg</span><span class="pill">🔺 Non-veg</span>
+      <span class="pill">Ratings 4.0+</span><span class="pill">Offers</span>
+    </div>
+    <div class="section"><h4 style="font-size:14px;color:#666">Suggestions by Top Foodies</h4></div>
+    ${items.map(it => `
+      <div class="dish">
+        <div>
+          <div class="muted">${it.veg ? "🟢" : it.diet==="egg" ? "🟡" : "🔺"}</div>
+          <b>${it.name}</b>
+          <div class="price"><span class="strike">₹${it.price}</span> ₹${it.offer}</div>
+          ${it.studentCredit?`<div class="muted half">₹${STUDENT_MEAL_CREDIT} student credit per order</div>`:""}
+        </div>
+        <div class="add" style="background:${r.color}22">${r.emoji}
+          <button class="addbtn" onclick="event.stopPropagation(); addById('${uid}','${r.id}','${it.id}')">ADD</button>
+        </div>
+      </div>`).join("")}
+  </div>${u.cart.length ? paybar(uid) : nav(uid,"food")}${toast(u)}`;
+}
+
+function cart(uid) {
+  const u = users[uid];
+  const r = RESTAURANTS.find(x => x.id === u.restaurantId);
+  const t = cartTotal(u);
+  const half = t.savings>0;
+  return `${statusBar(false)}
+  <div class="screen" style="background:#fff7f0">
+    <div class="backbar"><button onclick="go('${uid}','menu')">←</button> ${r ? r.name : ""}</div>
+    <div class="save-banner">₹${money(u.cart.reduce((sum,i)=>sum+(i.price-i.offer)*i.qty,0)+t.studentCredit)} saved! On this order</div>
+    ${t.studentCredit?`<div class="save-banner">Student menu credit applied · −₹${money(t.studentCredit)} (demo offer)</div>`:""}
+    ${u.schedule ? `<div class="save-banner">Scheduled delivery · ${scheduleLabel(u.schedule)}</div>` : ""}
+    ${half ? `<div class="save-banner">Route club applied · Handling ₹${money(t.handle)} + delivery ₹${money(t.delivery)} · Save ₹${money(t.savings)}</div>` : ""}
+    ${poolSettings(uid,t)}
+    <div class="member"><div><b>one membership expired!</b><div class="muted">Renew for 3 months</div></div><button class="renew">Renew</button></div>
+    ${u.cart.map(it => `
+      <div class="item">
+        <div class="row">
+          <div><b>${it.name}</b></div>
+          <div class="qty">
+            <button onclick="qty('${uid}','${it.id}',-1)">−</button>${it.qty}
+            <button onclick="qty('${uid}','${it.id}',1)">+</button>
+          </div>
+          <div class="price"><div class="strike">₹${it.price}</div>₹${it.offer * it.qty}</div>
+        </div>
+        <div class="actions"><button class="ghost">+ Add items</button><button class="ghost">Cooking requests</button></div>
+      </div>`).join("")}
+    <div class="item"><b>SAVINGS CORNER</b><div class="row" style="margin-top:8px"><span>Apply Coupon</span><span>›</span></div></div>
+  </div>${paybar(uid)}${toast(u)}`;
+}
+
+function checkout(uid) {
+  const u = users[uid];
+  const t = cartTotal(u);
+  const half = t.savings>0;
+  const offer = selectedOffer(u);
+  const invalid = u.poolMode==="join"&&!u.schedule&&!offer;
+  return `${statusBar(false)}
+  <div class="screen" style="background:#fff7f0">
+    <div class="backbar"><button onclick="go('${uid}','cart')">←</button> ${RESTAURANTS.find(r=>r.id===u.restaurantId)?.name || ""}
+      <div style="margin-left:auto;font-weight:500;font-size:12px">College | Hostel No. 12 ▾</div>
+    </div>
+    <div class="save-banner">₹${money(u.cart.reduce((sum,i)=>sum+(i.price-i.offer)*i.qty,0)+t.studentCredit)} saved! On this order</div>
+    ${t.studentCredit?`<div class="save-banner">Student menu credit applied · −₹${money(t.studentCredit)} (demo offer)</div>`:""}
+    ${u.schedule ? `<div class="save-banner">Scheduled delivery · ${scheduleLabel(u.schedule)}</div>` : ""}
+    ${poolSettings(uid,t)}
+    <div class="bill">
+      <b>Bill details</b>
+      <div class="r"><span>Item total</span><span>₹${t.items}</span></div>
+      <div class="r"><span>Restaurant Packaging</span><span>₹${t.pack}</span></div>
+      <div class="r"><span>Handling / platform fee<br><span class="muted">${half ? "Reduced because this order joins an active delivery route" : "This fee helps operate the platform"}</span></span>
+        <span>${t.handle<HANDLING ? '<span class="strike">₹'+HANDLING+'</span> <span class="half">₹'+money(t.handle)+'</span>' : "₹"+money(t.handle)}</span>
+      </div>
+      <div class="r"><span>Delivery fee<br><span class="muted">${t.delivery<DELIVERY?"Shared between pool members":"Standard delivery fee"}</span></span>
+        <span>${t.delivery<DELIVERY?'<span class="strike">₹'+DELIVERY+'</span> <span class="half">₹'+money(t.delivery)+'</span>':"₹"+money(t.delivery)}</span></div>
+      ${half ? `<div class="r half"><span>Total pool savings</span><span>−₹${money(t.savings)}</span></div>` : ""}
+      <div class="r"><span>Restaurant GST</span><span>₹${t.gst}</span></div>
+      ${t.studentCredit?`<div class="r half"><span>Student menu credit<br><span class="muted">One illustrative offer per qualifying order</span></span><span>−₹${money(t.studentCredit)}</span></div>`:""}
+      <div class="r" style="font-weight:800;border-top:1px dashed #ddd;padding-top:8px"><span>To Pay</span><span>₹${money(t.pay)}</span></div>
+    </div>
+  </div>
+  <div class="paybar">
+    <div><div class="muted">PAY USING · Paytm UPI</div></div>
+    <button class="pay" ${invalid?"disabled":""} onclick="placeOrder('${uid}')">Pay ₹${money(t.pay)}</button>
+  </div>${toast(u)}`;
+}
+
+function track(uid) {
+  const mine=[...orders].reverse().find(o=>o.userId===uid);
+  const c=mine?.poolId?poolById(mine.poolId):null;
+  const waiting=poolOpen(c);
+  return `${statusBar(false)}
+  <div class="screen" style="background:#fff7f0">
+    <div class="backbar"><button onclick="go('${uid}','home')">←</button> Order tracking</div>
+    <div class="track">
+      <h4>${mine?mine.restaurant:"No order"}</h4>
+      ${mine?`<p class="muted">${mine.items.map(i=>i.qty+"× "+i.name).join(", ")}</p>
+        ${mine.schedule?`<div class="save-banner" style="margin:10px 0 0">Scheduled delivery · ${scheduleLabel(mine.schedule)}</div>`:""}
+        ${!mine.schedule?`<div class="save-banner" style="margin:10px 0 0">Estimated delivery · ${mine.eta}${mine.poolCount>1?" (+"+DELAY_PER_MEMBER*(mine.poolCount-1)+" min pool delay)":""}</div>`:""}
+        <div class="bill" style="margin:10px 0;padding:0">
+          <div class="r"><span>Handling fee</span><span>${mine.handle<HANDLING?'<span class="strike">₹'+HANDLING+'</span> <span class="half">₹'+money(mine.handle)+'</span>':'₹'+money(mine.handle)}</span></div>
+          <div class="r"><span>Delivery fee</span><span>${mine.delivery<DELIVERY?'<span class="strike">₹'+DELIVERY+'</span> <span class="half">₹'+money(mine.delivery)+'</span>':'₹'+money(mine.delivery)}</span></div>
+          ${mine.studentCredit?`<div class="r half"><span>Student menu credit</span><span>−₹${money(mine.studentCredit)}</span></div>`:""}
+          <div class="r" style="font-weight:800;border-top:1px dashed #ddd;padding-top:8px"><span>Fees you pay</span><span>₹${money(mine.handle+mine.delivery)}</span></div>
+          ${mine.clubbed?`<div class="r half"><span>Total fee savings</span><span>₹${money(mine.savings)}</span></div>`:""}
+          ${mine.refund>0?`<div class="r half"><span>Refund of excess fees (simulated)</span><span>₹${money(mine.refund)}</span></div><div class="muted">Original fees paid ₹${money(mine.paidHandle+mine.paidDelivery)} − current fee share ₹${money(mine.handle+mine.delivery)}</div>`:""}
+        </div>
+        ${waiting?`<div class="live" style="margin-top:10px"><span class="dot"></span> ${c.members.length}/${c.maxSize} in pool · ${countdown(c)} left</div>
+          <p class="muted" style="margin-top:8px">Maximum ETA: ${etaFor(mine.restaurantId,c.maxSize)}. Each extra member adds 2 minutes. Extra fee savings are refunded.</p>`:""}
+        ${c&&!waiting?`<div class="save-banner" style="margin:10px 0 0">${c.members.length===c.maxSize?"Pool full":"Pool window closed"} · ${mine.poolCount}/${c.maxSize} members · Final savings ₹${money(mine.savings)}.</div>`:""}
+        ${!c&&!mine.schedule?`<p class="muted">Solo delivery · no extra pool wait.</p>`:""}`:`<div class="empty">Place an order to start clubbing.</div>`}
+    </div>
+  </div>${nav(uid,"food")}${toast(users[uid])}`;
+}
+
+function phoneHTML(uid) {
+  const u = users[uid];
+  if (u.screen === "home") return home(uid);
+  if (u.screen === "list") return list(uid);
+  if (u.screen === "menu") return menu(uid);
+  if (u.screen === "cart") return cart(uid);
+  if (u.screen === "checkout") return checkout(uid);
+  if (u.screen === "track") return track(uid);
+  return home(uid);
+}
+
+function render() {
+  const sa = document.querySelector("#phoneA .screen");
+  const sb = document.querySelector("#phoneB .screen");
+  const ya = sa ? sa.scrollTop : 0;
+  const yb = sb ? sb.scrollTop : 0;
+  const aiA = document.querySelector("#phoneA .ai-body");
+  const aiB = document.querySelector("#phoneB .ai-body");
+  const aiYA = aiA ? aiA.scrollTop : 0;
+  const aiYB = aiB ? aiB.scrollTop : 0;
+  const oldModeA = aiA?.closest(".ai-layer")?.dataset?.mode;
+  const oldModeB = aiB?.closest(".ai-layer")?.dataset?.mode;
+  document.getElementById("phoneA").innerHTML = phoneHTML("A") + aiFab("A") + aiOverlay("A");
+  document.getElementById("phoneB").innerHTML = phoneHTML("B") + aiFab("B") + aiOverlay("B");
+  const newAiA = document.querySelector("#phoneA .ai-body");
+  const newAiB = document.querySelector("#phoneB .ai-body");
+  if(newAiA && oldModeA===aiSessions.A?.mode) newAiA.scrollTop=aiYA;
+  if(newAiB && oldModeB===aiSessions.B?.mode) newAiB.scrollTop=aiYB;
+  const na = document.querySelector("#phoneA .screen");
+  const nb = document.querySelector("#phoneB .screen");
+  if (na) na.scrollTop = ya;
+  if (nb) nb.scrollTop = yb;
+  document.getElementById("poolControls").innerHTML=pools.map(c=>{
+    const open=poolOpen(c),candidates=open?RESTAURANTS.filter(r=>offerForPool(c,"sim-preview",r.id)):[];
+    return `<div class="event"><b>${RESTAURANTS.find(r=>r.id===c.restaurantId).name} pool · ${c.members.length}/${c.maxSize}</b><br>
+      Handling ₹${money(c.handle)} · Delivery ₹${money(c.delivery)} each<br>
+      <span class="half">Save ₹${money(HANDLING+DELIVERY-c.handle-c.delivery)} per member</span><br>
+      ETA +${(c.members.length-1)*DELAY_PER_MEMBER} min · ${open?countdown(c)+" left":c.members.length===c.maxSize?"Full · closed":"Window closed"}</div>
+      ${open?`<div style="margin-top:8px"><label class="muted" for="simRestaurant-${c.orderId}">Simulate another pickup</label>
+      <select id="simRestaurant-${c.orderId}" style="width:100%;padding:8px;border:1px solid #f0cfb4;border-radius:8px;background:#fff;font:inherit;font-size:12px;margin-top:4px">
+      ${candidates.map(r=>`<option value="${r.id}">${r.name}</option>`).join("")}</select>
+      <button class="reset" style="margin-top:6px" onclick="simulatePoolMember('${c.orderId}')">+ Add anonymous member</button></div>`:""}`;
+  }).join("");
+  const feed=[
+    activePools().length?activePools().length+" live pool"+(activePools().length===1?"":"s"):"No live pool.",
+    ...orders.map(o=>`${o.name}: ${o.restaurant} · handling ₹${money(o.handle)} + delivery ₹${money(o.delivery)} · ${o.schedule?scheduleLabel(o.schedule):o.eta||"ETA pending"}${o.refund>0?" · refund ₹"+money(o.refund):""}`),
+    ...logs.map(l=>l.t+" · "+l.msg)
+  ];
+  document.getElementById("opsFeed").innerHTML = feed.map(x => `<div class="event">${x}</div>`).join("");
+}
+
+setInterval(()=>{
+  const previous=activePools().length;
+  clock=Date.now();
+  const current=activePools().length;
+  const aiChanged=aiTick();
+  if(previous!==current||aiChanged) {
+    if(previous!==current)log("Pool join window closed; confirmed orders retain their final fees and ETA.");
+    render();
+  } else {
+    document.querySelectorAll("[data-remain]").forEach(el=>{el.textContent=remaining(poolById(el.dataset.remain));});
+  }
+},1000);
+
+log("Choose 'Start my own pool' or 'Join existing pool' at checkout.");
+render();
+</script>
+</body>
+</html>
